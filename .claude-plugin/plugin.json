@@ -1,0 +1,1 @@
+{ "name": "japanese-ink", "version": "0.2.0", "description": "A sheet of paper that fills with ink as the conversation fills its context", "types": "./types/index.d.ts" }

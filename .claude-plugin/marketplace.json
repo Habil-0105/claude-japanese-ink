@@ -1,0 +1,5 @@
+{
+  "name": "japanese-ink",
+  "owner": { "name": "Habil-0105" },
+  "plugins": [{ "name": "japanese-ink", "source": "./" }]
+}
