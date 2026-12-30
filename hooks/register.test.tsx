@@ -44,3 +44,13 @@ test('draws the scene', async $ => {
     await ui.unmount()
   }
 })
+
+test('status says which apps are attached, and leaves the look on', async ($, on) => {
+  on('store.get', () => ({ value: undefined }))
+  on('session.surfaces', () => ({ value: ['desktop'] }))
+  on('state.get', () => ({ value: { value: undefined, version: 0 } }))
+  on('theme.set', () => ({ value: { isDrawn: true, requestId: 'look' } }))
+
+  const { text } = await $.command.run({ ...RUN, args: 'status' })
+  expect(text).toBe('Japanese Ink is on; an attached app says it draws themes. Apps attached: desktop. Strokes: 0.')
+})

@@ -86,6 +86,18 @@ async function dip($: EngineInterface) {
   await update($, ink, was => (was.count === count ? was : { count, from: Math.min(was.count, count) }))
 }
 
+// Says in plain words whether an app is drawing the look, and on what.
+async function report($: EngineInterface): Promise<string> {
+  const isOff = (await $.store.get('isOff')) === true
+  const apps = (await $.session.surfaces()).join(', ') || 'none'
+  if (isOff) return `Japanese Ink is switched off. Apps attached: ${apps}.`
+  const set = await ignite($)
+  const { count } = await read($, ink)
+  const drawn = set.isDrawn ? 'an attached app says it draws themes' : `not drawn: ${set.reason}`
+
+  return `Japanese Ink is on; ${drawn}. Apps attached: ${apps}. Strokes: ${count}.`
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'japanese-ink', description: 'Turn the Japanese Ink look on or off' })
@@ -105,7 +117,8 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'japanese-ink' }, async $ => {
+  on('command.run', { command: 'japanese-ink' }, async ($, e) => {
+    if (e.args.trim() === 'status') return { text: await report($) }
     const isOff = (await $.store.get('isOff')) !== true
     await $.store.set('isOff', isOff)
 
